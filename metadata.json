@@ -1,0 +1,6 @@
+{
+  "name": "Student Management System",
+  "description": "Admin dashboard for managing student records with real-time Firebase Realtime Database synchronization.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,647 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Student Management System</title>
+    <meta
+      name="description"
+      content="Admin dashboard for managing student records with real-time Firebase Realtime Database synchronization."
+    />
+    <meta property="og:title" content="Student Management System" />
+    <meta
+      property="og:description"
+      content="Admin dashboard for managing student records with real-time Firebase Realtime Database synchronization."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700&family=Public+Sans:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <!-- Mobile Sidebar Backdrop -->
+      <div id="sidebarBackdrop" class="sidebar-backdrop" hidden></div>
+
+      <!-- Sidebar Navigation -->
+      <aside id="sidebar" class="sidebar" aria-label="Main navigation">
+        <div class="sidebar-brand">
+          <a href="#directory" class="brand-wordmark" data-nav="directory">
+            <svg
+              class="brand-mark"
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
+              <path d="M6 12v5c3 3 9 3 12 0v-5" />
+            </svg>
+            <span>Registrar</span>
+          </a>
+          <button
+            type="button"
+            id="closeSidebarBtn"
+            class="icon-btn mobile-only"
+            aria-label="Close navigation menu"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+        </div>
+
+        <nav class="sidebar-nav" aria-label="Dashboard sections">
+          <button
+            type="button"
+            class="nav-item is-active"
+            data-nav="directory"
+            aria-current="page"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+              <circle cx="9" cy="7" r="4" />
+              <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+              <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+            </svg>
+            <span>Student Directory</span>
+          </button>
+
+          <button type="button" class="nav-item" data-nav="departments">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="7" height="7" />
+              <rect x="14" y="3" width="7" height="7" />
+              <rect x="14" y="14" width="7" height="7" />
+              <rect x="3" y="14" width="7" height="7" />
+            </svg>
+            <span>Departments</span>
+          </button>
+
+        </nav>
+      </aside>
+
+      <!-- Main Workspace -->
+      <div class="workspace">
+        <!-- Top Header Bar -->
+        <header class="topbar">
+          <div class="topbar-left">
+            <button
+              type="button"
+              id="openSidebarBtn"
+              class="icon-btn mobile-only"
+              aria-label="Open navigation menu"
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="3" y1="12" x2="21" y2="12" />
+                <line x1="3" y1="6" x2="21" y2="6" />
+                <line x1="3" y1="18" x2="21" y2="18" />
+              </svg>
+            </button>
+            <nav class="breadcrumbs" aria-label="Breadcrumb">
+              <span class="breadcrumb-root">Admin</span>
+              <span class="breadcrumb-sep" aria-hidden="true">/</span>
+              <span class="breadcrumb-current" id="pageBreadcrumb">Student Directory</span>
+            </nav>
+          </div>
+
+          <div class="topbar-actions">
+            <button type="button" id="openAddModalBtn" class="btn btn-primary">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="12" y1="5" x2="12" y2="19" />
+                <line x1="5" y1="12" x2="19" y2="12" />
+              </svg>
+              <span>Add Student</span>
+            </button>
+          </div>
+        </header>
+
+        <!-- Main Content Views -->
+        <main class="main-content">
+          <!-- Directory View -->
+          <section id="view-directory" class="view-section" aria-labelledby="directoryHeading">
+            <div class="page-header">
+              <div>
+                <h1 id="directoryHeading" class="page-title">Student Directory</h1>
+                <p class="page-subtitle">
+                  Manage enrolled student records with real-time Firebase Realtime Database synchronization.
+                </p>
+              </div>
+            </div>
+
+            <!-- Summary Metrics -->
+            <div class="kpi-grid" aria-label="Student statistics">
+              <div class="kpi-card">
+                <div class="kpi-label">Total Students</div>
+                <div class="kpi-value tabular-nums" id="statTotal">0</div>
+                <div class="kpi-meta">Registered records</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">Active Enrollment</div>
+                <div class="kpi-value tabular-nums" id="statActive">0</div>
+                <div class="kpi-meta">Currently enrolled</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">Graduated</div>
+                <div class="kpi-value tabular-nums" id="statGraduated">0</div>
+                <div class="kpi-meta">Completed program</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">Departments</div>
+                <div class="kpi-value tabular-nums" id="statDepartments">0</div>
+                <div class="kpi-meta">Academic programs</div>
+              </div>
+            </div>
+
+            <!-- Search & Filter Toolbar -->
+            <div class="toolbar">
+              <div class="toolbar-search">
+                <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="11" cy="11" r="8" />
+                  <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                </svg>
+                <input
+                  type="search"
+                  id="searchInput"
+                  class="search-input"
+                  placeholder="Search by student name or email..."
+                  aria-label="Search students by name or email"
+                />
+                <button
+                  type="button"
+                  id="clearSearchBtn"
+                  class="search-clear-btn"
+                  aria-label="Clear search"
+                  hidden
+                >
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="18" y1="6" x2="6" y2="18" />
+                    <line x1="6" y1="6" x2="18" y2="18" />
+                  </svg>
+                </button>
+              </div>
+
+              <div class="toolbar-controls">
+                <select
+                  id="departmentFilter"
+                  class="select-control"
+                  aria-label="Filter by department"
+                >
+                  <option value="all">All Departments</option>
+                </select>
+
+                <div class="segmented-control" role="group" aria-label="Filter by enrollment status">
+                  <button type="button" class="segment-btn is-active" data-status-filter="all">All</button>
+                  <button type="button" class="segment-btn" data-status-filter="Active">Active</button>
+                  <button type="button" class="segment-btn" data-status-filter="On Leave">On Leave</button>
+                  <button type="button" class="segment-btn" data-status-filter="Graduated">Graduated</button>
+                </div>
+
+                <button type="button" id="exportCsvBtn" class="btn btn-secondary">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                    <polyline points="7 10 12 15 17 10" />
+                    <line x1="12" y1="15" x2="12" y2="3" />
+                  </svg>
+                  <span>Export CSV</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Table Surface -->
+            <div class="table-panel">
+              <div class="table-header-bar">
+                <span class="table-count-label" id="tableCountLabel">Showing 0 students</span>
+                <div class="sort-controls">
+                  <label for="sortSelect" class="sort-label">Sort by</label>
+                  <select id="sortSelect" class="select-control select-sm" aria-label="Sort students">
+                    <option value="newest">Newest Added</option>
+                    <option value="name-asc">Name (A–Z)</option>
+                    <option value="name-desc">Name (Z–A)</option>
+                    <option value="id-asc">Student ID</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Loading Skeleton State -->
+              <div id="tableLoadingState" class="table-state" hidden aria-live="polite">
+                <div class="skeleton-table" aria-label="Loading student records">
+                  <div class="skeleton-row">
+                    <span class="skeleton-cell w-15"></span>
+                    <span class="skeleton-cell w-25"></span>
+                    <span class="skeleton-cell w-25"></span>
+                    <span class="skeleton-cell w-15"></span>
+                    <span class="skeleton-cell w-10"></span>
+                  </div>
+                  <div class="skeleton-row">
+                    <span class="skeleton-cell w-15"></span>
+                    <span class="skeleton-cell w-25"></span>
+                    <span class="skeleton-cell w-25"></span>
+                    <span class="skeleton-cell w-15"></span>
+                    <span class="skeleton-cell w-10"></span>
+                  </div>
+                  <div class="skeleton-row">
+                    <span class="skeleton-cell w-15"></span>
+                    <span class="skeleton-cell w-25"></span>
+                    <span class="skeleton-cell w-25"></span>
+                    <span class="skeleton-cell w-15"></span>
+                    <span class="skeleton-cell w-10"></span>
+                  </div>
+                  <div class="skeleton-row">
+                    <span class="skeleton-cell w-15"></span>
+                    <span class="skeleton-cell w-25"></span>
+                    <span class="skeleton-cell w-25"></span>
+                    <span class="skeleton-cell w-15"></span>
+                    <span class="skeleton-cell w-10"></span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Empty / Unconfigured / Filtered Empty State -->
+              <div id="tableEmptyState" class="empty-state" hidden>
+                <div class="empty-icon" aria-hidden="true">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                    <circle cx="9" cy="7" r="4" />
+                    <line x1="19" y1="8" x2="19" y2="14" />
+                    <line x1="22" y1="11" x2="16" y2="11" />
+                  </svg>
+                </div>
+                <h2 class="empty-title" id="emptyStateTitle">No student records found</h2>
+                <p class="empty-desc" id="emptyStateDesc">
+                  Add your first student record to start tracking enrollment in real time.
+                </p>
+                <div class="empty-actions">
+                  <button type="button" id="emptyPrimaryActionBtn" class="btn btn-primary">
+                    Add First Student
+                  </button>
+                  <button type="button" id="emptyResetFiltersBtn" class="btn btn-secondary" hidden>
+                    Clear Search &amp; Filters
+                  </button>
+                </div>
+              </div>
+
+              <!-- Responsive Data Table -->
+              <div id="tableContainer" class="table-scroll">
+                <table class="data-table" id="studentsTable">
+                  <thead>
+                    <tr>
+                      <th scope="col">Student ID</th>
+                      <th scope="col">Student</th>
+                      <th scope="col">Email</th>
+                      <th scope="col">Department</th>
+                      <th scope="col">Year</th>
+                      <th scope="col">Status</th>
+                      <th scope="col" class="text-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="studentsTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- Departments Overview View -->
+          <section id="view-departments" class="view-section" aria-labelledby="departmentsHeading" hidden>
+            <div class="page-header">
+              <div>
+                <h1 id="departmentsHeading" class="page-title">Department Breakdown</h1>
+                <p class="page-subtitle">
+                  Live enrollment distribution and academic standing grouped by department.
+                </p>
+              </div>
+              <button type="button" id="openAddDepartmentBtn" class="btn btn-primary">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="12" y1="5" x2="12" y2="19" />
+                  <line x1="5" y1="12" x2="19" y2="12" />
+                </svg>
+                <span>Add Department</span>
+              </button>
+            </div>
+
+            <div class="table-panel">
+              <div id="departmentsEmptyState" class="empty-state" hidden>
+                <h2 class="empty-title">No department data available</h2>
+                <p class="empty-desc">
+                  Once student records are added to Firebase Realtime Database, department totals will compute automatically here.
+                </p>
+              </div>
+              <div id="departmentsTableWrap" class="table-scroll">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Department</th>
+                      <th scope="col" class="text-right">Total Students</th>
+                      <th scope="col" class="text-right">Active</th>
+                      <th scope="col" class="text-right">On Leave</th>
+                      <th scope="col" class="text-right">Graduated</th>
+                      <th scope="col" class="text-right">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="departmentsTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <!-- Add / Edit Student Modal -->
+    <div
+      id="studentModal"
+      class="modal-overlay"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="studentModalTitle"
+      hidden
+    >
+      <div class="modal-dialog">
+        <div class="modal-header">
+          <div>
+            <h2 id="studentModalTitle" class="modal-title">Add Student</h2>
+            <p class="modal-subtitle" id="studentModalSubtitle">
+              Enter student details to store in Firebase Realtime Database.
+            </p>
+          </div>
+          <button
+            type="button"
+            id="closeStudentModalBtn"
+            class="icon-btn"
+            aria-label="Close student form"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+        </div>
+
+        <form id="studentForm" class="modal-form" novalidate>
+          <input type="hidden" id="editStudentKey" value="" />
+
+          <div class="form-grid">
+            <div class="form-field">
+              <label for="studentIdInput" class="form-label">
+                Student ID <span class="required-mark" aria-hidden="true">*</span>
+              </label>
+              <input
+                type="text"
+                id="studentIdInput"
+                name="studentId"
+                class="form-input tabular-nums"
+                placeholder="e.g. STU-2026-001"
+                maxlength="24"
+                required
+              />
+              <span class="field-error" id="error-studentId" aria-live="polite"></span>
+            </div>
+
+            <div class="form-field">
+              <label for="fullNameInput" class="form-label">
+                Full Name <span class="required-mark" aria-hidden="true">*</span>
+              </label>
+              <input
+                type="text"
+                id="fullNameInput"
+                name="fullName"
+                class="form-input"
+                placeholder="e.g. Maya Lin"
+                maxlength="80"
+                required
+              />
+              <span class="field-error" id="error-fullName" aria-live="polite"></span>
+            </div>
+
+            <div class="form-field">
+              <label for="emailInput" class="form-label">
+                Email Address <span class="required-mark" aria-hidden="true">*</span>
+              </label>
+              <input
+                type="email"
+                id="emailInput"
+                name="email"
+                class="form-input"
+                placeholder="e.g. maya.lin@university.edu"
+                maxlength="120"
+                required
+              />
+              <span class="field-error" id="error-email" aria-live="polite"></span>
+            </div>
+
+            <div class="form-field">
+              <label for="phoneInput" class="form-label">Phone Number</label>
+              <input
+                type="tel"
+                id="phoneInput"
+                name="phone"
+                class="form-input tabular-nums"
+                placeholder="e.g. +1 (555) 234-5678"
+                maxlength="24"
+              />
+              <span class="field-error" id="error-phone" aria-live="polite"></span>
+            </div>
+
+            <div class="form-field">
+              <label for="departmentInput" class="form-label">
+                Department <span class="required-mark" aria-hidden="true">*</span>
+              </label>
+              <select id="departmentInput" name="department" class="form-input" required>
+                <option value="">Select department</option>
+              </select>
+              <div id="inlineNewDeptRow" class="inline-dept-row" hidden>
+                <input
+                  type="text"
+                  id="inlineNewDeptInput"
+                  class="form-input"
+                  placeholder="Enter new department name"
+                  maxlength="60"
+                  aria-label="New department name"
+                />
+                <button type="button" id="saveInlineDeptBtn" class="btn btn-primary btn-sm">
+                  Add
+                </button>
+                <button type="button" id="cancelInlineDeptBtn" class="btn btn-secondary btn-sm">
+                  Cancel
+                </button>
+              </div>
+              <span class="field-error" id="error-department" aria-live="polite"></span>
+            </div>
+
+            <div class="form-field">
+              <label for="yearInput" class="form-label">
+                Academic Year <span class="required-mark" aria-hidden="true">*</span>
+              </label>
+              <select id="yearInput" name="year" class="form-input" required>
+                <option value="">Select year</option>
+                <option value="1st Year">1st Year</option>
+                <option value="2nd Year">2nd Year</option>
+                <option value="3rd Year">3rd Year</option>
+                <option value="4th Year">4th Year</option>
+                <option value="Graduate">Graduate</option>
+              </select>
+              <span class="field-error" id="error-year" aria-live="polite"></span>
+            </div>
+
+            <div class="form-field">
+              <label for="enrollmentDateInput" class="form-label">
+                Enrollment Date <span class="required-mark" aria-hidden="true">*</span>
+              </label>
+              <input
+                type="date"
+                id="enrollmentDateInput"
+                name="enrollmentDate"
+                class="form-input tabular-nums"
+                required
+              />
+              <span class="field-error" id="error-enrollmentDate" aria-live="polite"></span>
+            </div>
+
+            <div class="form-field">
+              <label for="statusInput" class="form-label">
+                Enrollment Status <span class="required-mark" aria-hidden="true">*</span>
+              </label>
+              <select id="statusInput" name="status" class="form-input" required>
+                <option value="Active">Active</option>
+                <option value="On Leave">On Leave</option>
+                <option value="Graduated">Graduated</option>
+              </select>
+              <span class="field-error" id="error-status" aria-live="polite"></span>
+            </div>
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" id="cancelStudentModalBtn" class="btn btn-secondary">
+              Cancel
+            </button>
+            <button type="submit" id="saveStudentBtn" class="btn btn-primary">
+              <span class="btn-spinner" id="saveSpinner" hidden aria-hidden="true"></span>
+              <span id="saveStudentBtnText">Save Student</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div
+      id="deleteModal"
+      class="modal-overlay"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="deleteModalTitle"
+      hidden
+    >
+      <div class="modal-dialog modal-dialog-sm">
+        <div class="modal-header">
+          <h2 id="deleteModalTitle" class="modal-title">Delete Student Record</h2>
+          <button
+            type="button"
+            id="closeDeleteModalBtn"
+            class="icon-btn"
+            aria-label="Close confirmation dialog"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="modal-body">
+          <p class="delete-warning-text">
+            Are you sure you want to permanently remove this student record from Firebase Realtime Database? This action cannot be undone.
+          </p>
+          <div class="delete-target-box">
+            <div class="delete-target-name" id="deleteTargetName">—</div>
+            <div class="delete-target-meta" id="deleteTargetMeta">—</div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" id="cancelDeleteBtn" class="btn btn-secondary">
+            Cancel
+          </button>
+          <button type="button" id="confirmDeleteBtn" class="btn btn-danger">
+            <span class="btn-spinner" id="deleteSpinner" hidden aria-hidden="true"></span>
+            <span id="confirmDeleteBtnText">Delete Record</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Add Department Modal -->
+    <div
+      id="departmentModal"
+      class="modal-overlay"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="departmentModalTitle"
+      hidden
+    >
+      <div class="modal-dialog modal-dialog-sm">
+        <div class="modal-header">
+          <div>
+            <h2 id="departmentModalTitle" class="modal-title">Add Department</h2>
+            <p class="modal-subtitle">
+              Create a new academic department for student enrollment.
+            </p>
+          </div>
+          <button
+            type="button"
+            id="closeDepartmentModalBtn"
+            class="icon-btn"
+            aria-label="Close add department dialog"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+        </div>
+
+        <form id="departmentForm" class="modal-form" novalidate>
+          <div class="form-field">
+            <label for="newDepartmentNameInput" class="form-label">
+              Department Name <span class="required-mark" aria-hidden="true">*</span>
+            </label>
+            <input
+              type="text"
+              id="newDepartmentNameInput"
+              name="departmentName"
+              class="form-input"
+              placeholder="e.g. Civil Engineering"
+              maxlength="60"
+              required
+            />
+            <span class="field-error" id="error-newDepartmentName" aria-live="polite"></span>
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" id="cancelDepartmentModalBtn" class="btn btn-secondary">
+              Cancel
+            </button>
+            <button type="submit" id="saveDepartmentBtn" class="btn btn-primary">
+              Add Department
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toastRegion" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+
+    <script type="module" src="/script.js"></script>
+  </body>
+</html>
